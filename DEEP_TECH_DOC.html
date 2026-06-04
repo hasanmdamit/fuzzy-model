@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deep Technical Documentation</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; margin: 0; padding: 0; background: #f5f6f8; color: #1b1d21; }
+    .page { max-width: 960px; margin: 32px auto; padding: 32px; background: #ffffff; box-shadow: 0 0 30px rgba(0,0,0,0.08); }
+    h1, h2, h3, h4 { color: #222; margin-top: 1.6em; }
+    h1 { font-size: 2.2em; margin-bottom: 0.4em; }
+    h2 { font-size: 1.65em; margin-bottom: 0.4em; }
+    h3 { font-size: 1.35em; margin-bottom: 0.35em; }
+    p { margin: 1em 0; }
+    ul, ol { margin: 0.8em 0 0.8em 1.4em; }
+    li { margin: 0.35em 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+    th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; }
+    th { background: #f3f4f6; font-weight: 600; }
+    code { background: #f3f4f6; padding: 0.15em 0.3em; border-radius: 4px; font-family: Consolas, 'Courier New', monospace; }
+    pre { background: #f3f4f6; padding: 16px; border-radius: 8px; overflow-x: auto; }
+    .figure { margin: 1.8em 0; text-align: center; }
+    .figure img { max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; }
+    .figure caption { display: block; margin-top: 0.5em; color: #54595f; font-size: 0.95em; }
+    .note { background: #eef2ff; border-left: 4px solid #4338ca; padding: 16px; margin: 1.2em 0; }
+    @media print { body { background: white; } .page { box-shadow: none; margin: 0; padding: 0; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <h1>Deep Technical Documentation</h1>
+    <p><strong>Authors:</strong> [Your Name]</p>
+    <p><strong>Affiliation:</strong> [Department / Institution]</p>
+    <p><strong>Date:</strong> June 2, 2026</p>
+
+    <h2>Abstract</h2>
+    <p>This paper-style document describes a self-contained browser-based Mamdani fuzzy PD controller implementation in <code>fuzzy_logic_controller.html</code>. The design uses five triangular membership functions for each variable, a 5×5 rule base, min–max Mamdani inference, and centroid defuzzification. We present the mathematical model, implementation details, demo instructions, example tables, figure placeholders, and preset matrices to support reproducibility.</p>
+
+    <h2>Keywords</h2>
+    <p>Fuzzy logic; Mamdani inference; centroid defuzzification; PD controller; membership functions; rule base.</p>
+
+    <h2>1. Introduction</h2>
+    <p>Fuzzy controllers map heuristic linguistic rules to continuous control actions. This demo is designed for teaching; it is interactive and implemented entirely within a single HTML document. The system visualizes membership functions, rule firings, output aggregation, and the control surface.</p>
+
+    <h2>2. Problem statement</h2>
+    <p>The controller operates on normalized scalar inputs and output:</p>
+    <ul>
+      <li><strong>e(t)</strong> — error, normalized to <code>[-1, 1]</code>.</li>
+      <li><strong>ẏ(t)</strong> — derivative of error, normalized to <code>[-1, 1]</code>.</li>
+      <li><strong>u(t)</strong> — output control signal, normalized to <code>[-1, 1]</code>.</li>
+    </ul>
+    <p>The fuzzy mapping is <span>u = F(e, ṡ)</span> implemented by a 5×5 rule table.</p>
+
+    <h2>3. Fuzzy model and methods</h2>
+    <h3>3.1 Membership functions</h3>
+    <p>The system uses five symmetric triangular linguistic terms: NB, NS, ZE, PS, PB. Each triangular MF is centered at:</p>
+    <p><code>C = [-1.0, -0.5, 0.0, 0.5, 1.0]</code> with half-width <code>w = 0.5</code>.</p>
+    <p>The membership function is defined as:</p>
+    <p style="text-align:center;"><em>μ<sub>i</sub>(x) = max(0, 1 − |x − c<sub>i</sub>| / w)</em></p>
+
+    <h3>3.2 Rule base</h3>
+    <p>The rule base is a 5×5 matrix <code>R</code> with entries in {0,1,2,3,4} corresponding to {NB, NS, ZE, PS, PB}. A rule has the form:</p>
+    <blockquote>If <em>e</em> is <em>A<sub>i</sub></em> and <em>ẏ</em> is <em>B<sub>j</sub></em> then <em>u</em> is <em>C<sub>R<sub>ij</sub></sub></em>.</blockquote>
+
+    <h3>3.3 Inference and aggregation</h3>
+    <p>For inputs <em>e</em> and <em>ẏ</em>, compute memberships <em>μ<sub>e</sub>(i)</em> and <em>μ<sub>ẏ</sub>(j)</em>. Each rule firing strength is:</p>
+    <p style="text-align:center;"><em>α<sub>ij</sub> = min(μ<sub>e</sub>(i), μ<sub>ẏ</sub>(j))</em></p>
+    <p>Each rule clips its output triangle at height α<sub>ij</sub>. The aggregated output membership is:</p>
+    <p style="text-align:center;"><em>μ<sub>agg</sub>(u) = max<sub>k</sub> μ<sub>k</sub><sup>clipped</sup>(u)</em></p>
+
+    <h3>3.4 Defuzzification</h3>
+    <p>The crisp output is the centroid of the aggregated output set:</p>
+    <p style="text-align:center;"><em>u* = ∫<sub>−1</sub><sup>1</sup> u μ<sub>agg</sub>(u) du / ∫<sub>−1</sub><sup>1</sup> μ<sub>agg</sub>(u) du</em></p>
+    <p>Numerically, the implementation approximates the integrals with uniform sampling over <code>[-1,1]</code> at step <code>Δu = 0.02</code>.</p>
+
+    <h2>4. Implementation notes</h2>
+    <ul>
+      <li>The demo is a single HTML file with embedded JavaScript and SVG rendering.</li>
+      <li><code>TERMS = ['NB','NS','ZE','PS','PB']</code> and <code>CENTERS = [-1,-0.5,0,0.5,1]</code>.</li>
+      <li><code>mu(idx,x)</code> computes the triangular membership.</li>
+      <li><code>infer(e,de)</code> computes firing strengths, aggregates clipped outputs, and computes the centroid.</li>
+      <li>The control surface is precomputed over a grid and shown as a color map.</li>
+    </ul>
+    <p>Interactive features include sliders, a clickable rule table, pointer-based surface control, and an animated <strong>Demo</strong> mode.</p>
+
+    <h2>5. Demo and visualization</h2>
+    <p>The demo supports an animated mode that uses smooth sinusoidal inputs; example signals are:</p>
+    <p style="text-align:center;"><em>e(t) = 0.8 sin(t), ẏ(t) = 0.8 cos(1.15 t)</em></p>
+    <div class="figure">
+      <img src="" alt="Figure 1 placeholder">
+      <caption>Figure 1: Control surface (replace with exported figure).</caption>
+    </div>
+    <div class="figure">
+      <img src="" alt="Figure 2 placeholder">
+      <caption>Figure 2: Input membership functions (replace with exported figure).</caption>
+    </div>
+    <div class="figure">
+      <img src="" alt="Figure 3 placeholder">
+      <caption>Figure 3: Output aggregation and centroid (replace with exported figure).</caption>
+    </div>
+
+    <h2>6. Example tables</h2>
+    <h3>6.1 Rule labels</h3>
+    <table>
+      <thead>
+        <tr><th>e \ ẏ</th><th>NB</th><th>NS</th><th>ZE</th><th>PS</th><th>PB</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>NB</td><td>NB</td><td>NB</td><td>NB</td><td>NS</td><td>PS</td></tr>
+        <tr><td>NS</td><td>NB</td><td>NB</td><td>NS</td><td>PS</td><td>PB</td></tr>
+        <tr><td>ZE</td><td>NB</td><td>NS</td><td>ZE</td><td>PS</td><td>PB</td></tr>
+        <tr><td>PS</td><td>NS</td><td>PS</td><td>PB</td><td>PB</td><td>PB</td></tr>
+        <tr><td>PB</td><td>PS</td><td>PB</td><td>PB</td><td>PB</td><td>PB</td></tr>
+      </tbody>
+    </table>
+    <h3>6.2 Membership function parameters</h3>
+    <table>
+      <thead>
+        <tr><th>Term</th><th>Center</th><th>Width</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>NB</td><td>-1.0</td><td>0.5</td></tr>
+        <tr><td>NS</td><td>-0.5</td><td>0.5</td></tr>
+        <tr><td>ZE</td><td>0.0</td><td>0.5</td></tr>
+        <tr><td>PS</td><td>0.5</td><td>0.5</td></tr>
+        <tr><td>PB</td><td>1.0</td><td>0.5</td></tr>
+      </tbody>
+    </table>
+
+    <h2>7. Preset matrices</h2>
+    <p>Mapping: <code>0=NB</code>, <code>1=NS</code>, <code>2=ZE</code>, <code>3=PS</code>, <code>4=PB</code>.</p>
+    <pre><code>Standard PD
+[[0,0,0,1,3],
+ [0,0,1,3,4],
+ [0,1,2,3,4],
+ [1,3,4,4,4],
+ [3,4,4,4,4]]
+
+Aggressive
+[[0,0,1,3,4],
+ [0,1,3,4,4],
+ [1,3,2,4,4],
+ [3,4,4,4,4],
+ [4,4,4,4,4]]
+
+Soft
+[[0,0,0,1,2],
+ [0,1,1,2,3],
+ [0,1,2,2,3],
+ [1,2,3,3,3],
+ [2,3,3,3,3]]
+
+Clear (neutral)
+[[2,2,2,2,2],
+ [2,2,2,2,2],
+ [2,2,2,2,2],
+ [2,2,2,2,2],
+ [2,2,2,2,2]]</code></pre>
+
+    <h2>8. Reproducibility</h2>
+    <p>To run the demo locally, serve the folder and open the HTML file in a browser:</p>
+    <pre><code>python -m http.server 8000
+# Open http://localhost:8000/fuzzy_logic_controller.html</code></pre>
+
+    <h2>9. Conclusion</h2>
+    <p>This document is a compact paper-style description of the fuzzy PD controller demo, designed for lecture and evaluation use. Replace author and affiliation and add figures for formal publication.</p>
+
+    <h2>References</h2>
+    <ol>
+      <li>E. H. Mamdani and S. Assilian, "An experiment in linguistic synthesis with a fuzzy logic controller," International Journal of Man-Machine Studies, 1975.</li>
+      <li>J. M. Mendel, "Fuzzy Logic Systems for Engineering: A Tutorial," Proceedings of the IEEE, 1995.</li>
+    </ol>
+  </div>
+</body>
+</html>
